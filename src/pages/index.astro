@@ -1,0 +1,293 @@
+---
+import Base from '../layouts/Base.astro';
+import Couverture from '../components/Couverture.astro';
+import CartePublication from '../components/CartePublication.astro';
+import { getPublications } from '../lib/content';
+import { listeAuteurs } from '../lib/format';
+
+const publications = getPublications();
+const derniere = publications[0];
+const apercu = derniere.articles.slice(0, 6);
+
+const domaines = [
+  { titre: 'Droit public et privé', texte: 'Constitutions, administration, droit des affaires OHADA, droit du travail.' },
+  { titre: 'Institutions et gouvernance', texte: 'États, partis, élections, action publique et décentralisation.' },
+  { titre: 'Relations internationales', texte: 'Dynamiques régionales, frontières, sécurité et intégration.' },
+  { titre: 'Politiques sociales et économiques', texte: 'Santé, énergie, éducation, culture et développement.' },
+  { titre: 'Droits humains et justice sociale', texte: 'Libertés, histoire sociale, pluralisme juridique.' },
+];
+---
+
+<Base>
+  <section class="heros">
+    <div class="conteneur heros__grille">
+      <div class="heros__texte">
+        <p class="heros__surtitre">Revue scientifique de l'Association des Juristes Africains</p>
+        <h1>Un regard scientifique sur les transformations du continent africain</h1>
+        <p class="heros__chapo">
+          La Revue Africaine de Science Politique et Sociale publie des travaux évalués en science politique, droit,
+          sociologie et disciplines voisines.
+        </p>
+        <div class="heros__actions">
+          <a class="bouton" href={`/publications/${derniere.slug}/`}>Lire le N°{derniere.numero}</a>
+          <a class="bouton secondaire heros__secondaire" href="/soumettre/">Soumettre un article</a>
+        </div>
+      </div>
+      <a class="heros__couverture" href={`/publications/${derniere.slug}/`} aria-label={`Numéro ${derniere.numero}, ${derniere.periode}`}>
+        <Couverture publication={derniere} largeur={340} prioritaire />
+      </a>
+    </div>
+  </section>
+
+  <section class="section conteneur" aria-labelledby="titre-dernier">
+    <div class="bloc-tete">
+      <div>
+        <p class="surtitre">Dernier numéro · {derniere.periode}</p>
+        <h2 id="titre-dernier">Au sommaire du N°{derniere.numero}</h2>
+      </div>
+      <a href={`/publications/${derniere.slug}/`}>Tout le sommaire ({derniere.articles.length} articles)</a>
+    </div>
+    <ul class="apercu">
+      {
+        apercu.map((a) => (
+          <li>
+            <a href={`/articles/${a.slug}/`}>
+              <span class="apercu__titre">{a.titre}</span>
+              <span class="apercu__auteurs">{listeAuteurs(a.auteurs)}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section bande" aria-labelledby="titre-domaines">
+    <div class="conteneur">
+      <p class="surtitre">Pluridisciplinaire</p>
+      <h2 id="titre-domaines">Les champs de la revue</h2>
+      <ul class="domaines">
+        {
+          domaines.map((d) => (
+            <li>
+              <h3>{d.titre}</h3>
+              <p>{d.texte}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section conteneur" aria-labelledby="titre-publications">
+    <div class="bloc-tete">
+      <div>
+        <p class="surtitre">Archives</p>
+        <h2 id="titre-publications">Publications</h2>
+      </div>
+      <a href="/publications/">Toutes les publications</a>
+    </div>
+    <div class="grille grille-pubs">
+      {publications.slice(0, 4).map((p) => <CartePublication publication={p} />)}
+    </div>
+  </section>
+
+  <section class="conteneur" aria-labelledby="titre-appel">
+    <div class="appel">
+      <div>
+        <h2 id="titre-appel">Publier dans la RASPOS</h2>
+        <p>
+          Chercheurs confirmés, doctorants et praticiens : la revue accueille articles, notes de recherche et analyses
+          sur les réalités africaines. Chaque contribution est évaluée.
+        </p>
+      </div>
+      <a class="bouton" href="/soumettre/">Consignes et soumission</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .heros {
+    position: relative;
+    overflow: hidden;
+    color: var(--ivoire);
+    background:
+      radial-gradient(ellipse 60% 55% at 78% 92%, rgb(255 210 31 / 0.55), transparent 60%),
+      linear-gradient(170deg, #1d100a 0%, #2a1810 35%, #6b3313 68%, #b5530a 88%, #e8730c 100%);
+    padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(3rem, 8vw, 6rem);
+  }
+  .heros__grille {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .heros__surtitre {
+    font-size: var(--t-xs);
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ambre);
+  }
+  .heros h1 {
+    font-size: clamp(2rem, 1.3rem + 3.6vw, 4rem);
+    font-weight: 600;
+    max-width: 16ch;
+  }
+  .heros__chapo {
+    font-size: var(--t-m);
+    color: #f3e6d3;
+    max-width: 36rem;
+  }
+  .heros__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .heros .bouton {
+    background: var(--or);
+    border-color: var(--or);
+    color: var(--brun);
+  }
+  .heros .heros__secondaire {
+    background: transparent;
+    border-color: rgb(251 246 238 / 0.6);
+    color: var(--ivoire);
+  }
+  .heros .heros__secondaire:hover {
+    background: rgb(251 246 238 / 0.1);
+    color: var(--ivoire);
+  }
+  .heros__couverture {
+    justify-self: center;
+    width: min(70vw, 300px);
+    rotate: 2deg;
+    text-decoration: none;
+    transition: rotate 0.3s ease;
+  }
+  .heros__couverture:hover {
+    rotate: 0deg;
+  }
+  .heros__couverture :global(.couverture) {
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7);
+  }
+  @media (min-width: 820px) {
+    .heros__grille {
+      grid-template-columns: 1.4fr 1fr;
+    }
+    .heros__couverture {
+      width: min(100%, 320px);
+    }
+  }
+
+  .bloc-tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .bloc-tete h2 {
+    margin: 0;
+  }
+  .bloc-tete > a {
+    font-weight: 600;
+    font-size: var(--t-s);
+    padding-block: 0.6rem;
+  }
+
+  .apercu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0 2.5rem;
+  }
+  @media (min-width: 820px) {
+    .apercu {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .apercu a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--bordure);
+    text-decoration: none;
+    color: var(--texte);
+    height: 100%;
+  }
+  .apercu__titre {
+    font-family: var(--serif);
+    font-size: var(--t-m);
+    font-weight: 550;
+    line-height: 1.35;
+  }
+  .apercu a:hover .apercu__titre {
+    color: var(--lien);
+    text-decoration: underline;
+  }
+  .apercu__auteurs {
+    font-size: var(--t-s);
+    color: var(--texte-doux);
+  }
+
+  .bande {
+    background: var(--surface-2);
+  }
+  .domaines {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  }
+  .domaines li {
+    background: var(--surface);
+    border-radius: var(--rayon);
+    padding: 1.25rem;
+    border-top: 4px solid var(--orange);
+  }
+  .domaines h3 {
+    font-size: var(--t-m);
+    margin-bottom: 0.4rem;
+  }
+  .domaines p {
+    margin: 0;
+    font-size: var(--t-s);
+    color: var(--texte-doux);
+  }
+
+  .grille-pubs {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  }
+
+  .appel {
+    display: grid;
+    gap: 1.25rem;
+    align-items: center;
+    background: var(--brun);
+    color: var(--ivoire);
+    border-radius: calc(var(--rayon) * 1.5);
+    padding: clamp(1.5rem, 5vw, 3rem);
+    background-image: radial-gradient(circle at 100% 100%, rgb(232 115 12 / 0.45), transparent 50%);
+  }
+  .appel p {
+    margin: 0;
+    color: #f3e6d3;
+    max-width: 40rem;
+  }
+  .appel .bouton {
+    background: var(--or);
+    border-color: var(--or);
+    color: var(--brun);
+    justify-self: start;
+  }
+  @media (min-width: 820px) {
+    .appel {
+      grid-template-columns: 1fr auto;
+    }
+  }
+</style>

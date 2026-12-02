@@ -1,0 +1,60 @@
+---
+import PageTexte from '../layouts/PageTexte.astro';
+import { SITE } from '../lib/site';
+const whatsapp = `https://wa.me/${SITE.whatsapp}`;
+---
+
+<PageTexte
+  titre="Contact"
+  surtitre="Nous écrire"
+  chapo="Pour toute question relative aux publications, aux soumissions d'articles ou aux commandes."
+>
+  <ul class="moyens">
+    <li>
+      <h2>E-mail</h2>
+      <p><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+    </li>
+    <li>
+      <h2>Téléphone et WhatsApp</h2>
+      <p>
+        <a href={`tel:${SITE.telephoneLien}`}>{SITE.telephone}</a><br />
+        <a href={whatsapp} rel="noopener">Écrire sur WhatsApp</a>
+      </p>
+    </li>
+    <li>
+      <h2>Siège</h2>
+      <address>{SITE.adresse.map((l) => <>{l}<br /></>)}</address>
+    </li>
+    <li>
+      <h2>Réseaux</h2>
+      <p><a href={SITE.facebook} rel="noopener">Page Facebook de la RASPOS</a></p>
+    </li>
+  </ul>
+</PageTexte>
+
+<style>
+  .moyens {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+  .moyens li {
+    background: var(--surface);
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon);
+    padding: 1.25rem;
+    margin: 0;
+  }
+  .moyens h2 {
+    font-size: var(--t-m);
+    margin: 0 0 0.5rem;
+  }
+  .moyens p,
+  address {
+    margin: 0;
+    font-style: normal;
+  }
+</style>

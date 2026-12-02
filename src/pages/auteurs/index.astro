@@ -1,0 +1,105 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getAuteurs, nomDeFamille } from '../../lib/content';
+
+const auteurs = getAuteurs();
+const lettres = new Map<string, typeof auteurs>();
+for (const a of auteurs) {
+  const l = nomDeFamille(a.nom).normalize('NFD').charAt(0).toUpperCase();
+  lettres.set(l, [...(lettres.get(l) ?? []), a]);
+}
+---
+
+<Base titre="Auteurs" description="Les auteurs publiés dans la Revue Africaine de Science Politique et Sociale.">
+  <div class="conteneur">
+    <header class="entete-page">
+      <p class="surtitre">{auteurs.length} auteurs</p>
+      <h1>Auteurs</h1>
+      <p>Chercheurs, enseignants et praticiens publiés dans la revue, classés par nom de famille.</p>
+    </header>
+
+    <nav class="alphabet" aria-label="Aller à la lettre">
+      {[...lettres.keys()].map((l) => <a href={`#lettre-${l}`}>{l}</a>)}
+    </nav>
+
+    {
+      [...lettres.entries()].map(([l, liste]) => (
+        <section class="lettre" aria-labelledby={`lettre-${l}`}>
+          <h2 id={`lettre-${l}`}>{l}</h2>
+          <ul>
+            {liste.map((a) => (
+              <li>
+                <a href={`/auteurs/${a.slug}/`}>{a.nom}</a>
+                <span>
+                  {a.articles.length} article{a.articles.length > 1 ? 's' : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .alphabet {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 2rem;
+  }
+  .alphabet a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--texte);
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .alphabet a:hover {
+    background: var(--brun);
+    color: var(--ivoire);
+  }
+  .lettre {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--bordure);
+  }
+  .lettre h2 {
+    color: var(--orange-texte);
+    margin: 0;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 16rem 3;
+    column-gap: 2rem;
+  }
+  li {
+    break-inside: avoid;
+    padding: 0.35rem 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    align-items: baseline;
+  }
+  li a {
+    font-weight: 550;
+  }
+  li span {
+    font-size: var(--t-xs);
+    color: var(--texte-doux);
+  }
+  @media (prefers-color-scheme: dark) {
+    .lettre h2 {
+      color: var(--ambre);
+    }
+  }
+</style>

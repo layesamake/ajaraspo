@@ -1,0 +1,54 @@
+---
+import PageTexte from '../layouts/PageTexte.astro';
+import { SITE } from '../lib/site';
+---
+
+<PageTexte
+  titre="Association des Juristes Africains"
+  surtitre="L'éditeur"
+  chapo="L'Association des Juristes Africains (AJA) est une organisation dédiée à la promotion du droit, de la justice et de la recherche en Afrique."
+>
+  <p>
+    Elle réunit juristes, universitaires, chercheurs et praticiens autour d'une conviction commune : le droit est un levier
+    essentiel pour la construction d'institutions solides, la protection des droits fondamentaux et le développement
+    durable du continent.
+  </p>
+  <p>
+    À travers ses activités scientifiques, ses publications et ses réseaux de collaboration, l'AJA entend favoriser le
+    dialogue entre les différentes traditions juridiques africaines et contribuer à une meilleure compréhension des enjeux
+    juridiques, politiques et sociaux contemporains.
+  </p>
+
+  <h2>Nos missions</h2>
+  <ul>
+    <li>Promouvoir la recherche et la réflexion sur le droit africain et les questions de gouvernance.</li>
+    <li>Soutenir la formation, l'information et l'échange de connaissances entre juristes et chercheurs.</li>
+    <li>Valoriser les travaux scientifiques africains dans les débats intellectuels nationaux et internationaux.</li>
+    <li>Contribuer à la diffusion d'une culture juridique accessible et rigoureuse.</li>
+    <li>Renforcer les partenariats entre institutions académiques, organisations professionnelles et acteurs de la société civile.</li>
+  </ul>
+
+  <h2>Nos valeurs</h2>
+  <p>
+    L'AJA place au cœur de son action l'indépendance intellectuelle, l'exigence scientifique, le respect du pluralisme et
+    l'engagement pour la justice. Elle croit en une Afrique où la connaissance, le droit et le débat démocratique
+    contribuent à bâtir des sociétés plus justes et plus inclusives.
+  </p>
+
+  <h2>Rejoindre l'Association</h2>
+  <p>
+    L'Association des Juristes Africains accueille les juristes, chercheurs, enseignants, étudiants et professionnels
+    partageant ses objectifs. Elle offre un cadre de networking, de formation et de publication pour celles et ceux qui
+    souhaitent participer à la dynamique intellectuelle et juridique du continent.
+  </p>
+
+  <Fragment slot="aside">
+    <h2>Adhésion et informations</h2>
+    <p>Pour les activités de l'Association, les modalités d'adhésion ou les appels à contributions :</p>
+    <p>
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a><br />
+      <a href={`tel:${SITE.telephoneLien}`}>{SITE.telephone}</a>
+    </p>
+    <p>{SITE.adresse.join(', ')}</p>
+  </Fragment>
+</PageTexte>

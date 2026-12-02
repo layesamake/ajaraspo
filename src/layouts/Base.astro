@@ -1,0 +1,49 @@
+---
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import Entete from '../components/Entete.astro';
+import PiedDePage from '../components/PiedDePage.astro';
+import { SITE } from '../lib/site';
+
+interface Props {
+  titre?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  indexer?: boolean;
+}
+
+const { titre, description = SITE.description, type = 'website', indexer = true } = Astro.props;
+const titreComplet = titre ? `${titre} · ${SITE.nom}` : `${SITE.nom} · ${SITE.nomComplet}`;
+const canonique = new URL(Astro.url.pathname, SITE.url).href;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titreComplet}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonique} />
+    {!indexer && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#2a1810" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE.nomComplet} />
+    <meta property="og:title" content={titre ?? SITE.nomComplet} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonique} />
+    <meta property="og:locale" content="fr_FR" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="aller-au-contenu" href="#contenu">Aller au contenu</a>
+    <Entete />
+    <main id="contenu" tabindex="-1" data-pagefind-body={indexer ? '' : undefined}>
+      <slot />
+    </main>
+    <PiedDePage />
+  </body>
+</html>

@@ -1,0 +1,73 @@
+---
+import PageTexte from '../layouts/PageTexte.astro';
+import { SITE } from '../lib/site';
+---
+
+<PageTexte
+  titre="À propos de la RASPOS"
+  surtitre="La revue"
+  chapo="La Revue Africaine de Science Politique et Sociale est une revue scientifique consacrée à l'analyse des grandes questions politiques, juridiques et sociales qui traversent l'Afrique contemporaine."
+>
+  <p>
+    Portée par des enseignants-chercheurs de l'Université Gaston Berger de Saint-Louis, elle constitue un espace de
+    dialogue entre chercheurs, universitaires et acteurs du monde public.
+  </p>
+
+  <h2>Notre mission</h2>
+  <p>
+    La RASPOS a pour vocation de diffuser des travaux rigoureux et accessibles sur les dynamiques politiques, les
+    institutions, les politiques publiques et les transformations sociales du continent. Elle encourage la recherche
+    africaine et offre aux jeunes chercheurs une tribune pour publier leurs premiers travaux, aux côtés de contributions
+    de chercheurs confirmés.
+  </p>
+
+  <h2>Une revue ancrée dans le débat scientifique</h2>
+  <p>
+    Depuis sa création, la revue s'est imposée comme un lieu de réflexion pluridisciplinaire. Ses numéros rassemblent des
+    articles en science politique, en droit, en sociologie et dans les disciplines voisines, avec une attention
+    particulière portée aux réalités africaines et aux enjeux de gouvernance.
+  </p>
+  <p>
+    Chaque publication est soumise à une exigence de qualité scientifique : les contributions sont évaluées, travaillées
+    et organisées autour de thématiques structurantes, afin de garantir la solidité des analyses et la clarté des
+    argumentations.
+  </p>
+
+  <h2>Nos publications</h2>
+  <p>
+    La revue paraît à un rythme régulier et propose des numéros thématiques ou variés. Les sommaires sont disponibles en
+    ligne, avec la possibilité de se procurer les numéros en version papier. Lecteurs, bibliothèques et institutions
+    peuvent <a href="/publications/">commander les publications</a> qui les intéressent.
+  </p>
+
+  <h2>Un réseau de chercheurs et de partenaires</h2>
+  <p>
+    La RASPOS s'appuie sur un réseau d'universitaires, de chercheurs et de praticiens engagés dans l'analyse des questions
+    africaines. Elle a bénéficié du soutien d'institutions telles que la Banque Africaine de Développement, témoignant de
+    la reconnaissance de la qualité de ses travaux.
+  </p>
+
+  <p class="devise">La RASPOS : une revue africaine, un regard scientifique sur les transformations du continent.</p>
+
+  <Fragment slot="aside">
+    <h2>Nous contacter</h2>
+    <p>Publications, soumissions d'articles ou commandes :</p>
+    <p>
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a><br />
+      <a href={`tel:${SITE.telephoneLien}`}>{SITE.telephone}</a>
+    </p>
+    <p>{SITE.adresse.join(', ')}</p>
+    <p><a class="bouton" href="/soumettre/">Soumettre un article</a></p>
+  </Fragment>
+</PageTexte>
+
+<style>
+  .devise {
+    font-family: var(--serif);
+    font-size: var(--t-l);
+    font-style: italic;
+    border-left: 4px solid var(--orange);
+    padding-left: 1rem;
+    margin-top: 2.5rem;
+  }
+</style>

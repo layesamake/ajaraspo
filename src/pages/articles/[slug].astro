@@ -1,0 +1,265 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getArticles, nomDeFamille, prenoms, type Article } from '../../lib/content';
+import { listeAuteurs, pages, slugify } from '../../lib/format';
+import { SITE } from '../../lib/site';
+
+export function getStaticPaths() {
+  return getArticles().map((article) => ({ params: { slug: article.slug }, props: { article } }));
+}
+
+const { article } = Astro.props as { article: Article };
+const a = article;
+const pub = a.publication;
+const an = pub.dateParution.slice(0, 4);
+const url = new URL(`/articles/${a.slug}/`, SITE.url).href;
+const index = pub.articles.indexOf(a);
+const precedent = pub.articles[index - 1];
+const suivant = pub.articles[index + 1];
+
+// Formats de citation
+const apaAuteurs = a.auteurs
+  .map((n) => {
+    const initiales = prenoms(n)
+      .split(/[\s-]+/)
+      .filter(Boolean)
+      .map((p) => `${p[0]}.`)
+      .join(' ');
+    const famille = nomDeFamille(n);
+    return `${famille.charAt(0)}${famille.slice(1).toLowerCase()}${initiales ? `, ${initiales}` : ''}`;
+  })
+  .join(', ');
+const pagination = a.pageFin ? `${a.page}-${a.pageFin}` : `${a.page}`;
+const citationApa = `${apaAuteurs} (${an}). ${a.titre}. ${SITE.nomComplet}, (${pub.numero}), ${pagination}.`;
+const isoAuteurs = a.auteurs.map((n) => `${nomDeFamille(n)}, ${prenoms(n)}`).join(' ; ');
+const citationIso = `${isoAuteurs}. ${a.titre}. ${SITE.nomComplet}, ${pub.periode.toLowerCase()}, n° ${pub.numero}, p. ${pagination}.`;
+---
+
+<Base titre={a.titre} description={`${listeAuteurs(a.auteurs)}, ${SITE.nomComplet}, N°${pub.numero} (${pub.periode}), ${pages(a.page, a.pageFin)}.`} type="article">
+  <Fragment slot="head">
+    <meta name="citation_title" content={a.titre} />
+    {a.auteurs.map((n) => <meta name="citation_author" content={`${nomDeFamille(n)}, ${prenoms(n)}`} />)}
+    <meta name="citation_publication_date" content={pub.dateParution.replaceAll('-', '/')} />
+    <meta name="citation_journal_title" content={SITE.nomComplet} />
+    <meta name="citation_journal_abbrev" content="RASPOS" />
+    <meta name="citation_publisher" content={SITE.editeur} />
+    <meta name="citation_issue" content={String(pub.numero)} />
+    <meta name="citation_firstpage" content={String(a.page)} />
+    {a.pageFin && <meta name="citation_lastpage" content={String(a.pageFin)} />}
+    <meta name="citation_language" content="fr" />
+    <meta name="citation_abstract_html_url" content={url} />
+    {a.pdf && <meta name="citation_pdf_url" content={new URL(a.pdf, SITE.url).href} />}
+    {a.motsCles?.length && <meta name="citation_keywords" content={a.motsCles.join('; ')} />}
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'ScholarlyArticle',
+      headline: a.titre,
+      author: a.auteurs.map((n) => ({ '@type': 'Person', name: n })),
+      datePublished: pub.dateParution,
+      pageStart: a.page,
+      ...(a.pageFin ? { pageEnd: a.pageFin } : {}),
+      isPartOf: {
+        '@type': 'PublicationIssue',
+        issueNumber: String(pub.numero),
+        isPartOf: { '@type': 'Periodical', name: SITE.nomComplet },
+      },
+      inLanguage: 'fr',
+      url,
+    })} />
+  </Fragment>
+
+  <article class="conteneur article">
+    <nav class="fil" aria-label="Fil d'Ariane">
+      <a href="/publications/">Publications</a> <span aria-hidden="true">/</span>
+      <a href={`/publications/${pub.slug}/`}>N°{pub.numero}</a> <span aria-hidden="true">/</span>
+      <span aria-current="page">Article {a.ordre}</span>
+    </nav>
+
+    <header class="article__tete">
+      <p class="surtitre">N°{pub.numero} · {pub.periode} · {pages(a.page, a.pageFin)}</p>
+      <h1>{a.titre}</h1>
+      <p class="article__auteurs">
+        {a.auteurs.map((nom, i) => (
+          <>
+            {i > 0 && (i === a.auteurs.length - 1 ? ' et ' : ', ')}
+            <a href={`/auteurs/${slugify(nom)}/`}>{nom}</a>
+          </>
+        ))}
+      </p>
+      {
+        a.pdf && (
+          <p>
+            <a class="bouton" href={a.pdf}>Télécharger l'article (PDF)</a>
+          </p>
+        )
+      }
+    </header>
+
+    {
+      a.resume ? (
+        <section class="texte-riche" aria-labelledby="titre-resume">
+          <h2 id="titre-resume">Résumé</h2>
+          <p>{a.resume}</p>
+          {a.motsCles?.length && (
+            <p>
+              <strong>Mots-clés :</strong> {a.motsCles.join(', ')}
+            </p>
+          )}
+        </section>
+      ) : (
+        <p class="article__note lecture">
+          Cet article est publié dans la version imprimée du N°{pub.numero}.{' '}
+          <a href={`/publications/${pub.slug}/`}>Voir le numéro et le commander</a>.
+        </p>
+      )
+    }
+
+    <section class="citer" aria-labelledby="titre-citer">
+      <h2 id="titre-citer">Comment citer cet article</h2>
+      <div class="citer__bloc">
+        <p class="citer__format">APA</p>
+        <p class="citer__texte" id="cit-apa">{citationApa}</p>
+        <button class="bouton secondaire citer__copier" type="button" data-copier="cit-apa">Copier</button>
+      </div>
+      <div class="citer__bloc">
+        <p class="citer__format">ISO 690</p>
+        <p class="citer__texte" id="cit-iso">{citationIso}</p>
+        <button class="bouton secondaire citer__copier" type="button" data-copier="cit-iso">Copier</button>
+      </div>
+      <p class="visuellement-cache" aria-live="polite" data-annonce-copie></p>
+    </section>
+
+    <nav class="suite" aria-label="Articles du même numéro">
+      {
+        precedent && (
+          <a class="suite__lien" href={`/articles/${precedent.slug}/`}>
+            <span class="suite__sens">← Article précédent</span>
+            <span class="suite__titre">{precedent.titre}</span>
+          </a>
+        )
+      }
+      {
+        suivant && (
+          <a class="suite__lien suite__lien--suivant" href={`/articles/${suivant.slug}/`}>
+            <span class="suite__sens">Article suivant →</span>
+            <span class="suite__titre">{suivant.titre}</span>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</Base>
+
+<script>
+  const annonce = document.querySelector<HTMLElement>('[data-annonce-copie]');
+  document.querySelectorAll<HTMLButtonElement>('[data-copier]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const texte = document.getElementById(b.dataset.copier ?? '')?.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(texte);
+        b.textContent = 'Copié';
+        if (annonce) annonce.textContent = 'Citation copiée';
+        setTimeout(() => (b.textContent = 'Copier'), 2000);
+      } catch {
+        b.textContent = 'Sélectionnez le texte';
+      }
+    });
+  });
+</script>
+
+<style>
+  .article__tete {
+    max-width: 50rem;
+    padding-block: 1.5rem 2rem;
+    border-bottom: 1px solid var(--bordure);
+    margin-bottom: 2rem;
+  }
+  .article__tete h1 {
+    font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+  }
+  .article__auteurs {
+    font-size: var(--t-l);
+    font-family: var(--serif);
+  }
+  .article__note {
+    background: var(--surface-2);
+    border-left: 4px solid var(--orange);
+    padding: 1rem 1.25rem;
+    border-radius: 0 var(--rayon-s) var(--rayon-s) 0;
+  }
+  .citer {
+    max-width: 50rem;
+    margin-top: 3rem;
+  }
+  .citer h2 {
+    font-size: var(--t-l);
+  }
+  .citer__bloc {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 1rem;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon);
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .citer__format {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: var(--t-xs);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--texte-doux);
+  }
+  .citer__texte {
+    margin: 0;
+    font-size: var(--t-s);
+  }
+  .citer__copier {
+    min-height: 44px;
+    padding-inline: 1rem;
+  }
+  @media (max-width: 560px) {
+    .citer__bloc {
+      grid-template-columns: 1fr;
+    }
+    .citer__copier {
+      justify-self: start;
+    }
+  }
+  .suite {
+    display: grid;
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+  @media (min-width: 760px) {
+    .suite {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .suite__lien {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--rayon);
+    background: var(--surface-2);
+    text-decoration: none;
+    color: var(--texte);
+  }
+  .suite__lien--suivant {
+    text-align: right;
+    grid-column: -2;
+  }
+  .suite__sens {
+    font-size: var(--t-xs);
+    font-weight: 700;
+    color: var(--lien);
+  }
+  .suite__titre {
+    font-family: var(--serif);
+    line-height: 1.3;
+  }
+</style>

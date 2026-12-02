@@ -1,0 +1,50 @@
+---
+import Base from './Base.astro';
+
+interface Props {
+  titre: string;
+  surtitre?: string;
+  chapo?: string;
+  description?: string;
+  indexer?: boolean;
+}
+const { titre, surtitre, chapo, description, indexer } = Astro.props;
+---
+
+<Base titre={titre} description={description ?? chapo} indexer={indexer}>
+  <div class="conteneur">
+    <header class="entete-page">
+      {surtitre && <p class="surtitre">{surtitre}</p>}
+      <h1>{titre}</h1>
+      {chapo && <p>{chapo}</p>}
+    </header>
+    <div class="page-texte">
+      <div class="texte-riche"><slot /></div>
+      {Astro.slots.has('aside') && <aside class="page-texte__aside"><slot name="aside" /></aside>}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page-texte {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 960px) {
+    .page-texte {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      align-items: start;
+    }
+  }
+  .page-texte__aside {
+    background: var(--surface-2);
+    border-radius: var(--rayon);
+    padding: 1.5rem;
+    font-size: var(--t-s);
+    position: sticky;
+    top: 5.5rem;
+  }
+  .page-texte__aside :global(h2) {
+    font-size: var(--t-m);
+  }
+</style>

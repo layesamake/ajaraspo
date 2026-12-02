@@ -1,0 +1,253 @@
+---
+import Logo from './Logo.astro';
+import { NAVIGATION, SITE } from '../lib/site';
+
+const chemin = Astro.url.pathname;
+const actif = (href: string) => chemin === href || chemin.startsWith(href);
+---
+
+<header class="entete">
+  <div class="conteneur entete__barre">
+    <a class="marque" href="/" aria-label={`${SITE.nom}, accueil`}>
+      <Logo taille={42} />
+      <span class="marque__texte">
+        <span class="marque__nom">RASPOS</span>
+        <span class="marque__sous">Revue Africaine de Science Politique et Sociale</span>
+      </span>
+    </a>
+
+    <nav class="nav-large" aria-label="Navigation principale">
+      <ul>
+        {
+          NAVIGATION.map((l) => (
+            <li>
+              <a href={l.href} aria-current={actif(l.href) ? 'page' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="entete__actions">
+      <a class="icone" href="/recherche/" aria-label="Rechercher" aria-current={actif('/recherche/') ? 'page' : undefined}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+      </a>
+      <button class="icone menu-bouton" type="button" aria-haspopup="dialog" aria-controls="menu-mobile" data-ouvrir-menu>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        <span class="visuellement-cache">Ouvrir le menu</span>
+      </button>
+    </div>
+  </div>
+
+  <dialog id="menu-mobile" class="menu-mobile" aria-label="Menu">
+    <div class="menu-mobile__haut">
+      <span class="marque__nom">Menu</span>
+      <button class="icone" type="button" data-fermer-menu>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        <span class="visuellement-cache">Fermer le menu</span>
+      </button>
+    </div>
+    <nav aria-label="Navigation principale">
+      <ul>
+        <li><a href="/" aria-current={chemin === '/' ? 'page' : undefined}>Accueil</a></li>
+        {
+          NAVIGATION.map((l) => (
+            <li>
+              <a href={l.href} aria-current={actif(l.href) ? 'page' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+        <li><a href="/recherche/">Rechercher</a></li>
+      </ul>
+    </nav>
+    <p class="menu-mobile__contact">
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a><br />
+      <a href={`tel:${SITE.telephoneLien}`}>{SITE.telephone}</a>
+    </p>
+  </dialog>
+</header>
+
+<script>
+  const dialogue = document.querySelector<HTMLDialogElement>('#menu-mobile');
+  const ouvrir = document.querySelector<HTMLButtonElement>('[data-ouvrir-menu]');
+  ouvrir?.addEventListener('click', () => dialogue?.showModal());
+  document.querySelector('[data-fermer-menu]')?.addEventListener('click', () => dialogue?.close());
+  dialogue?.addEventListener('click', (e) => {
+    if (e.target === dialogue) dialogue.close();
+  });
+  dialogue?.addEventListener('close', () => ouvrir?.focus());
+</script>
+
+<style>
+  .entete {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--fond) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    border-bottom: 1px solid var(--bordure);
+  }
+  .entete__barre {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 64px;
+  }
+  .marque {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: var(--texte);
+    margin-right: auto;
+    min-width: 0;
+  }
+  .marque__texte {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    min-width: 0;
+  }
+  .marque__nom {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: 0.04em;
+  }
+  .marque__sous {
+    font-size: 0.7rem;
+    color: var(--texte-doux);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 52vw;
+  }
+  .nav-large {
+    display: none;
+  }
+  .nav-large ul,
+  .menu-mobile ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav-large ul {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .nav-large a {
+    display: block;
+    padding: 0.55rem 0.7rem;
+    border-radius: 999px;
+    color: var(--texte);
+    text-decoration: none;
+    font-size: var(--t-s);
+    font-weight: 550;
+  }
+  .nav-large a:hover {
+    background: var(--surface-2);
+  }
+  .nav-large a[aria-current='page'] {
+    background: var(--brun);
+    color: var(--ivoire);
+  }
+  .entete__actions {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .icone {
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
+    color: var(--texte);
+    cursor: pointer;
+  }
+  .icone:hover {
+    background: var(--surface-2);
+    color: var(--texte);
+  }
+  .icone svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .menu-mobile {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    margin: 0;
+    padding: 1rem var(--gouttiere) 2rem;
+    border: 0;
+    background: var(--brun);
+    color: var(--ivoire);
+  }
+  .menu-mobile::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+  .menu-mobile[open] {
+    animation: glisse 0.2s ease-out;
+  }
+  @keyframes glisse {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+  .menu-mobile__haut {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  .menu-mobile .icone {
+    color: var(--ivoire);
+  }
+  .menu-mobile .icone:hover {
+    background: var(--brun-2);
+  }
+  .menu-mobile li a {
+    display: block;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--brun-2);
+    color: var(--ivoire);
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    text-decoration: none;
+  }
+  .menu-mobile li a[aria-current='page'] {
+    color: var(--or);
+  }
+  .menu-mobile__contact {
+    margin-top: 2rem;
+    font-size: var(--t-s);
+  }
+  .menu-mobile__contact a {
+    color: var(--ambre);
+  }
+  @media (min-width: 1100px) {
+    .nav-large {
+      display: block;
+    }
+    .menu-bouton {
+      display: none;
+    }
+  }
+  @media (max-width: 380px) {
+    .marque__sous {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getAuteurs, type Auteur } from '../../lib/content';
+import { pages } from '../../lib/format';
+
+export function getStaticPaths() {
+  return getAuteurs().map((auteur) => ({ params: { slug: auteur.slug }, props: { auteur } }));
+}
+const { auteur } = Astro.props as { auteur: Auteur };
+---
+
+<Base titre={auteur.nom} description={`Articles de ${auteur.nom} dans la Revue Africaine de Science Politique et Sociale.`}>
+  <div class="conteneur">
+    <nav class="fil" aria-label="Fil d'Ariane">
+      <a href="/auteurs/">Auteurs</a> <span aria-hidden="true">/</span> <span aria-current="page">{auteur.nom}</span>
+    </nav>
+    <header class="entete-page">
+      <p class="surtitre">Auteur</p>
+      <h1>{auteur.nom}</h1>
+    </header>
+    <h2>Articles dans la RASPOS</h2>
+    <ul class="liste">
+      {
+        auteur.articles.map((a) => (
+          <li>
+            <a href={`/articles/${a.slug}/`}>{a.titre}</a>
+            <span>
+              <a href={`/publications/${a.publication.slug}/`}>N°{a.publication.numero}</a> · {a.publication.periode} ·{' '}
+              {pages(a.page, a.pageFin)}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  h2 {
+    font-size: var(--t-l);
+  }
+  .liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 50rem;
+  }
+  .liste li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--bordure);
+  }
+  .liste li > a {
+    font-family: var(--serif);
+    font-size: var(--t-m);
+    font-weight: 550;
+    color: var(--texte);
+  }
+  .liste span {
+    font-size: var(--t-s);
+    color: var(--texte-doux);
+  }
+</style>

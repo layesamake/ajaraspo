@@ -1,0 +1,61 @@
+# Construit le site Astro et l'envoie sur l'hébergement OVH (aja-raspos.com) par SFTP.
+# Déclenché à chaque fusion dans main, à la main (onglet Actions),
+# et plus tard à chaque publication dans Sanity (événement « sanity-publication »).
+#
+# Rien n'est envoyé tant que ces secrets ne sont pas créés dans
+# Settings → Secrets and variables → Actions :
+#   OVH_SFTP_HOST      ftp.cluster100.hosting.ovh.net
+#   OVH_SFTP_USER      larespd
+#   OVH_SFTP_PASSWORD  mot de passe FTP/SFTP du compte OVH
+#   OVH_REMOTE_DIR     0athwpqn95   (dossier du site aja-raspos.com, JAMAIS « www »)
+name: Mise en ligne OVH
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [sanity-publication]
+
+concurrency:
+  group: deploiement-ovh
+  cancel-in-progress: false
+
+jobs:
+  deployer:
+    runs-on: ubuntu-latest
+    env:
+      HOST: ${{ secrets.OVH_SFTP_HOST }}
+      USER: ${{ secrets.OVH_SFTP_USER }}
+      PASS: ${{ secrets.OVH_SFTP_PASSWORD }}
+      DIR: ${{ secrets.OVH_REMOTE_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Vérifier la configuration OVH
+        id: config
+        run: |
+          if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$PASS" ] || [ -z "$DIR" ]; then
+            echo "Secrets OVH absents : site construit mais non envoyé."
+            echo "pret=non" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          case "$DIR" in
+            www|./www|www/|/www) echo "Refus : le dossier www sert un autre site (larespo.org)."; exit 1 ;;
+          esac
+          echo "pret=oui" >> "$GITHUB_OUTPUT"
+
+      - name: Envoyer sur OVH (SFTP)
+        if: steps.config.outputs.pret == 'oui'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          lftp -e "set sftp:auto-confirm yes; set net:max-retries 3; mirror --reverse --delete --only-newer --parallel=4 --exclude-glob .git* dist/ $DIR/; quit" \
+            -u "$USER","$PASS" "sftp://$HOST"

@@ -1,0 +1,105 @@
+[
+  {
+    "numero": 32,
+    "periode": "Mars-juin 2021",
+    "dateParution": "2021-06-30",
+    "theme": null,
+    "couverture": null,
+    "isbn": null,
+    "pdf": null,
+    "enVente": true,
+    "prix": null,
+    "directeur": {
+      "nom": "Pr. Papa Ogo SECK",
+      "titres": [
+        "Membre de l'Association Française Droit et Cultures",
+        "Membre de la Section Science Politique de l'Université Gaston Berger de Saint-Louis",
+        "Président de l'Association internationale pour la Recherche et le Développement en Afrique (ARDASENEGAL)",
+        "Président Exécutif de l'Association des Juristes Africains (A.J.A)",
+        "Membre de l'Académie Diplomatique Africaine"
+      ]
+    },
+    "comiteScientifique": {
+      "coordonnateur": "Pr. Samba TRAORE",
+      "membres": [
+        "Pr. Babacar KANTE",
+        "Pr. Mamadou GAZIBO (Montréal)",
+        "Pr. Babaly SALL",
+        "Pr. Felwin SARR",
+        "Pr. Albert BOURGI (France)",
+        "Pr. Augustin LOADA (Burkina Faso)",
+        "Pr. Tidjani ALOU (Niger)",
+        "Pr. Mamadou DIOUF (Columbia, New York)",
+        "Pr. Daniel BOURMAUD (France)",
+        "Pr. Abdel Wedoud Ould CHEIKH (France)",
+        "Dr. Ibrahima SILLA (UGB)",
+        "Pr. Mbissane NGOM (UGB)",
+        "Pr. Bakary CAMARA (Bamako)"
+      ]
+    },
+    "comiteRedaction": [
+      "Pr. Alioune SALL (UCAD)",
+      "Pr. Ismaila Madior FALL (UCAD)",
+      "Pr. Bachir WADE (UCAD)",
+      "Pr. Tidjani ALOU (Niger)",
+      "Pr. Augustin LOADA (Burkina Faso)",
+      "Pr. Lamine NDIAYE (UCAD)",
+      "Pr. André CABANIS (France, Toulouse)",
+      "Pr. Mamadou BADJI",
+      "Pr. Mbissane NGOM (UGB)",
+      "Pr. Samba THIAM (UCAD)",
+      "Pr. Ibou SANE (UGB)",
+      "Pr. Mouhamadou Moustapha AIDARA (UGB)",
+      "Pr. David Roch GNAHOUI"
+    ],
+    "secretariat": [
+      "Secrétariat Science Politique, SC. PO-SJP-UGB",
+      "Tél. : (221) 33 961 23 56, postes 1107 et 1355",
+      "Port. : (221) 77 222 75 77",
+      "rasposr@gmail.com"
+    ],
+    "sommaire": [
+      { "titre": "La loi d'habilitation dans les systèmes constitutionnels d'Afrique francophone", "auteurs": ["Ameth NDIAYE"], "page": 6 },
+      { "titre": "La naissance de la fonction publique en Afrique francophone : le cas du Cameroun", "auteurs": ["Sosthène NGA EFOUDA"], "page": 61 },
+      { "titre": "Acuité de la compétition politique et vacuité d'une démocratie pluraliste sans opposition « réelle » : analyse des rapports entre partis politiques de l'opposition et de la majorité au Sénégal", "auteurs": ["Papa Fara DIALLO"], "page": 82 },
+      { "titre": "Le vécu et le légiféré dans le processus d'abolition de l'esclavage : cas du Mali", "auteurs": ["Mamadou KEITA", "Amadou BOUARE"], "page": 115 },
+      { "titre": "La parole du Commandant de Cercle en AOF", "auteurs": ["Mamadou Lamine DEMBELE"], "page": 133 },
+      { "titre": "Le chef de canton au Soudan français", "auteurs": ["Issouf TOURE"], "page": 152 },
+      { "titre": "Contribution à l'analyse de la gouvernance énergétique post ajustement structurel au Cameroun entre 2009 et 2020", "auteurs": ["Richard Désiré EBELE ONANA"], "page": 172 },
+      { "titre": "L'action publique au Tchad face à la crise sanitaire de la COVID-19", "auteurs": ["Gilbert MAOUNDONODJI"], "page": 194 },
+      { "titre": "L'impact de la COVID-19 sur l'option facultative de l'assurance perte d'exploitation au regard du Code des Assurances CIMA", "auteurs": ["Issiaka CISSE"], "page": 233 },
+      { "titre": "Réflexion sur la conciliation entre droit de grève et continuité du service public : l'exemple de la fonction publique malienne", "auteurs": ["Cheick Amala TOURE", "Ahmed SAMAKE"], "page": 255 },
+      { "titre": "Les grèves conflictuelles des syndicats d'enseignants pour l'application des lois au Mali", "auteurs": ["Balla DIALLO"], "page": 283 },
+      { "titre": "Réflexions sur la responsabilité pénale des personnes morales en droit malien", "auteurs": ["Boubou KEITA"], "page": 303 },
+      { "titre": "Lutte contre le terrorisme transfrontalier en Afrique : l'apport des médias dans la sensibilisation des populations", "auteurs": ["Patrick KABOU"], "page": 327 },
+      { "titre": "La sécurisation et re-sécurisation des frontières en Afrique : l'analyse du régime sécuritaire des frontières dans le Nord-Cameroun", "auteurs": ["Martin Raymond Willy MBOG IBOCK"], "page": 345 },
+      { "titre": "Le littoral maritime en droit public au Cameroun", "auteurs": ["Robert KANGUEU EKEUH"], "page": 380 },
+      { "titre": "Les collectivités à statut spécial dans les constitutions des États unitaires d'Afrique noire francophone", "auteurs": ["Patrick Henri ASSIENE NGON"], "page": 407 },
+      { "titre": "Socrate et la pédérastie", "auteurs": ["Iyéwa Constant ODAH"], "page": 451 },
+      { "titre": "L'expertise de gestion à l'aune des rapports entre associés et dirigeants dans les sociétés commerciales OHADA", "auteurs": ["François EDIMO"], "page": 463 },
+      { "titre": "Requiem pour le contrat à durée indéterminée en droit béninois du travail", "auteurs": ["Dianguina TOUNKARA"], "page": 477 },
+      { "titre": "Le pluralisme juridique dans le domaine successoral au Mali", "auteurs": ["Mamadou Bakaye DEMBELE"], "page": 500 },
+      { "titre": "L'affectation du compte bancaire en garantie d'une dette en droit OHADA", "auteurs": ["Guy Marcel KAMENI"], "page": 525 },
+      { "titre": "Les contrats des marchés publics par adjudication et de gré à gré au Soudan français entre 1895 et 1958", "auteurs": ["Nouhoum TANDINA"], "page": 553 },
+      { "titre": "Les résultats mitigés du processus de démocratisation au Mali", "auteurs": ["Salif CISSE"], "page": 572 },
+      { "titre": "Les paradoxes entre constructions hégémoniques et construction démocratique au-delà des alternances au Sénégal", "auteurs": ["Maurice Soudieck DIONE"], "page": 606 }
+    ]
+  },
+  {
+    "numero": 9,
+    "periode": "Avril 2016",
+    "dateParution": "2016-04-01",
+    "theme": null,
+    "couverture": "n9",
+    "isbn": "979-10-91817-02-8",
+    "pdf": null,
+    "enVente": true,
+    "prix": null,
+    "directeur": null,
+    "comiteScientifique": null,
+    "comiteRedaction": [],
+    "secretariat": [],
+    "partenaire": "Revue publiée avec le soutien de la Banque Africaine de Développement",
+    "sommaire": []
+  }
+]
