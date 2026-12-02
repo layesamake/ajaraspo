@@ -1,0 +1,184 @@
+---
+import type { Article } from '../lib/content';
+import { slugify } from '../lib/format';
+
+interface Props {
+  articles: Article[];
+  filtre?: boolean;
+}
+const { articles, filtre = true } = Astro.props;
+---
+
+<section class="sommaire" aria-labelledby="titre-sommaire">
+  <div class="sommaire__tete">
+    <h2 id="titre-sommaire">Sommaire</h2>
+    {
+      filtre && articles.length > 6 && (
+        <div class="sommaire__filtre">
+          <label for="filtre-sommaire">Filtrer par titre ou auteur</label>
+          <input id="filtre-sommaire" type="search" autocomplete="off" data-filtre-sommaire />
+        </div>
+      )
+    }
+  </div>
+  <ol class="sommaire__liste" data-liste-sommaire>
+    {
+      articles.map((a) => (
+        <li class="ligne" data-texte={slugify(`${a.titre} ${a.auteurs.join(' ')}`)}>
+          <div class="ligne__texte">
+            <a class="ligne__titre" href={`/articles/${a.slug}/`}>
+              {a.titre}
+            </a>
+            <p class="ligne__auteurs">
+              {a.auteurs.map((nom, i) => (
+                <>
+                  {i > 0 && (i === a.auteurs.length - 1 ? ' et ' : ', ')}
+                  <a href={`/auteurs/${slugify(nom)}/`}>{nom}</a>
+                </>
+              ))}
+            </p>
+          </div>
+          <p class="ligne__page">
+            <span class="visuellement-cache">page </span>
+            {a.page}
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="sommaire__vide" data-vide hidden>Aucun article ne correspond à ce filtre.</p>
+  <p class="visuellement-cache" aria-live="polite" data-annonce></p>
+</section>
+
+<script>
+  const champ = document.querySelector<HTMLInputElement>('[data-filtre-sommaire]');
+  const lignes = [...document.querySelectorAll<HTMLLIElement>('[data-liste-sommaire] > li')];
+  const vide = document.querySelector<HTMLElement>('[data-vide]');
+  const annonce = document.querySelector<HTMLElement>('[data-annonce]');
+  const normaliser = (t: string) =>
+    t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  champ?.addEventListener('input', () => {
+    const q = normaliser(champ.value).replace(/^-|-$/g, '');
+    let n = 0;
+    for (const li of lignes) {
+      const ok = !q || (li.dataset.texte ?? '').includes(q);
+      li.hidden = !ok;
+      if (ok) n++;
+    }
+    if (vide) vide.hidden = n > 0;
+    if (annonce) annonce.textContent = q ? `${n} article${n > 1 ? 's' : ''}` : '';
+  });
+</script>
+
+<style>
+  .sommaire__tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 3px solid var(--texte);
+    padding-bottom: 0.75rem;
+  }
+  .sommaire__tete h2 {
+    margin: 0;
+  }
+  .sommaire__filtre {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    width: min(100%, 20rem);
+    font-size: var(--t-xs);
+    color: var(--texte-doux);
+  }
+  .sommaire__filtre input {
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--bordure);
+    background: var(--surface);
+    color: var(--texte);
+    font: inherit;
+    font-size: var(--t-s);
+  }
+  .sommaire__liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: art;
+  }
+  .ligne {
+    counter-increment: art;
+    display: grid;
+    grid-template-columns: 2.2rem 1fr auto;
+    gap: 0.25rem 0.9rem;
+    align-items: baseline;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--bordure);
+  }
+  .ligne::before {
+    content: counter(art, decimal-leading-zero);
+    font-family: var(--serif);
+    font-size: var(--t-s);
+    color: var(--orange-texte);
+    font-weight: 600;
+  }
+  @media (prefers-color-scheme: dark) {
+    .ligne::before {
+      color: var(--ambre);
+    }
+  }
+  .ligne__titre {
+    font-family: var(--serif);
+    font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+    font-weight: 550;
+    line-height: 1.35;
+    color: var(--texte);
+    text-decoration: none;
+  }
+  .ligne__titre:hover {
+    color: var(--lien);
+    text-decoration: underline;
+  }
+  .ligne__auteurs {
+    margin: 0.35rem 0 0;
+    font-size: var(--t-s);
+    color: var(--texte-doux);
+  }
+  .ligne__auteurs a {
+    color: inherit;
+    text-decoration-color: var(--bordure);
+  }
+  .ligne__auteurs a:hover {
+    color: var(--lien);
+  }
+  .ligne__page {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    font-size: var(--t-s);
+    min-width: 2.5rem;
+    text-align: right;
+  }
+  .sommaire__vide {
+    padding: 1.5rem 0;
+    color: var(--texte-doux);
+  }
+  @media (max-width: 560px) {
+    .ligne {
+      grid-template-columns: 1.9rem 1fr;
+    }
+    .ligne__page {
+      grid-column: 2;
+      text-align: left;
+      font-weight: 500;
+      color: var(--texte-doux);
+    }
+    .ligne__page::before {
+      content: 'Page ';
+    }
+    .ligne__page .visuellement-cache {
+      display: none;
+    }
+  }
+</style>

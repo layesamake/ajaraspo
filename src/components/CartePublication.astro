@@ -1,0 +1,65 @@
+---
+import Couverture from './Couverture.astro';
+import type { Publication } from '../lib/content';
+
+interface Props {
+  publication: Publication;
+  niveau?: 'h2' | 'h3';
+}
+const { publication, niveau = 'h3' } = Astro.props;
+const Titre = niveau;
+const n = publication.articles.length;
+---
+
+<article class="carte-pub">
+  <Couverture publication={publication} largeur={300} />
+  <div class="carte-pub__texte">
+    <Titre class="carte-pub__titre">
+      <a href={`/publications/${publication.slug}/`}>Numéro {publication.numero}</a>
+    </Titre>
+    <p class="carte-pub__meta">{publication.periode}</p>
+    <p class="carte-pub__meta">{n > 0 ? `${n} articles` : 'Sommaire à venir'}</p>
+  </div>
+</article>
+
+<style>
+  .carte-pub {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .carte-pub :global(.couverture) {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .carte-pub:hover :global(.couverture) {
+    transform: translateY(-4px);
+  }
+  .carte-pub__titre {
+    margin: 0 0 0.2rem;
+    font-size: var(--t-l);
+  }
+  .carte-pub__titre a {
+    color: var(--texte);
+    text-decoration: none;
+  }
+  .carte-pub__titre a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .carte-pub__titre a:focus-visible {
+    box-shadow: none;
+    outline: none;
+  }
+  .carte-pub:has(a:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 6px;
+    border-radius: var(--rayon-s);
+  }
+  .carte-pub__meta {
+    margin: 0;
+    color: var(--texte-doux);
+    font-size: var(--t-s);
+  }
+</style>

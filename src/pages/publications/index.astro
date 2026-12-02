@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import CartePublication from '../../components/CartePublication.astro';
+import { getPublications } from '../../lib/content';
+
+const publications = getPublications();
+---
+
+<Base titre="Publications" description="Tous les numéros de la Revue Africaine de Science Politique et Sociale, avec leur sommaire.">
+  <div class="conteneur">
+    <header class="entete-page">
+      <p class="surtitre">Archives de la revue</p>
+      <h1>Publications</h1>
+      <p>Chaque numéro est présenté avec son sommaire, ses comités et, quand il est disponible, sa version papier.</p>
+    </header>
+    <div class="grille pubs">
+      {publications.map((p) => <CartePublication publication={p} niveau="h2" />)}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .pubs {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    row-gap: 2.5rem;
+  }
+  @media (max-width: 480px) {
+    .pubs {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

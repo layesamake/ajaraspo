@@ -1,0 +1,90 @@
+---
+import Logo from './Logo.astro';
+import { NAVIGATION, SITE } from '../lib/site';
+const anneeCourante = new Date().getFullYear();
+---
+
+<footer class="pied">
+  <div class="conteneur pied__grille">
+    <div>
+      <p class="pied__marque"><Logo taille={36} /> RASPOS</p>
+      <p>{SITE.nomComplet}, publication scientifique de l'{SITE.editeur}.</p>
+    </div>
+    <nav aria-label="Liens du pied de page">
+      <p class="pied__titre">La revue</p>
+      <ul>
+        {NAVIGATION.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        <li><a href="/recherche/">Rechercher</a></li>
+      </ul>
+    </nav>
+    <div>
+      <p class="pied__titre">Nous contacter</p>
+      <address>
+        {SITE.adresse.map((l) => <>{l}<br /></>)}
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a><br />
+        <a href={`tel:${SITE.telephoneLien}`}>{SITE.telephone}</a>
+      </address>
+      <p><a href={SITE.facebook} rel="noopener">Facebook</a></p>
+    </div>
+  </div>
+  <div class="conteneur pied__bas">
+    <p>© {anneeCourante} {SITE.editeur}</p>
+  </div>
+</footer>
+
+<style>
+  .pied {
+    margin-top: clamp(3rem, 8vw, 6rem);
+    background: var(--brun);
+    color: #f3e6d3;
+    font-size: var(--t-s);
+    padding-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  .pied a {
+    color: var(--ambre);
+  }
+  .pied a:hover {
+    color: var(--or);
+  }
+  .pied__grille {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+  .pied__marque {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ivoire);
+  }
+  .pied__titre {
+    font-weight: 650;
+    color: var(--ivoire);
+    margin-bottom: 0.5rem;
+  }
+  .pied ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pied li a {
+    display: inline-block;
+    padding: 0.3rem 0;
+  }
+  address {
+    font-style: normal;
+    margin-bottom: 1rem;
+  }
+  .pied__bas {
+    margin-top: 2.5rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--brun-2);
+    font-size: var(--t-xs);
+  }
+  .pied__bas p {
+    margin: 0;
+  }
+</style>

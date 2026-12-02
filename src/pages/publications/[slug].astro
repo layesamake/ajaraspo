@@ -1,0 +1,267 @@
+---
+import Base from '../../layouts/Base.astro';
+import Couverture from '../../components/Couverture.astro';
+import Sommaire from '../../components/Sommaire.astro';
+import { getPublications, type Publication } from '../../lib/content';
+import { SITE } from '../../lib/site';
+
+export function getStaticPaths() {
+  return getPublications().map((publication) => ({ params: { slug: publication.slug }, props: { publication } }));
+}
+
+const { publication } = Astro.props as { publication: Publication };
+const p = publication;
+const sujet = encodeURIComponent(`Commande RASPOS N°${p.numero}`);
+const whatsapp = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(
+  `Bonjour, je souhaite commander le N°${p.numero} (${p.periode}) de la RASPOS.`,
+)}`;
+const aDesComites = p.directeur || p.comiteScientifique || p.comiteRedaction.length || p.secretariat.length;
+---
+
+<Base
+  titre={`N°${p.numero} · ${p.periode}`}
+  description={`Sommaire du numéro ${p.numero} (${p.periode}) de la Revue Africaine de Science Politique et Sociale : ${p.articles.length} articles.`}
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'PublicationIssue',
+    issueNumber: String(p.numero),
+    datePublished: p.dateParution,
+    isPartOf: { '@type': 'Periodical', name: SITE.nomComplet, publisher: { '@type': 'Organization', name: SITE.editeur } },
+  })} />
+
+  <div class="conteneur">
+    <nav class="fil" aria-label="Fil d'Ariane">
+      <a href="/publications/">Publications</a> <span aria-hidden="true">/</span> <span aria-current="page">N°{p.numero}</span>
+    </nav>
+
+    <header class="numero">
+      <div class="numero__couverture">
+        <Couverture publication={p} largeur={280} prioritaire />
+      </div>
+      <div class="numero__texte">
+        <p class="surtitre">Revue Africaine de Science Politique et Sociale</p>
+        <h1>
+          <span class="numero__badge">N°{p.numero}</span>
+          <span class="numero__periode">{p.periode}</span>
+        </h1>
+        {p.theme && <p class="numero__theme">{p.theme}</p>}
+        <dl class="numero__infos">
+          <div><dt>Articles</dt><dd>{p.articles.length || 'à venir'}</dd></div>
+          <div><dt>Parution</dt><dd>{p.dateParution.slice(0, 4)}</dd></div>
+          {p.isbn && <div><dt>ISBN</dt><dd>{p.isbn}</dd></div>}
+        </dl>
+        {p.partenaire && <p class="numero__partenaire">{p.partenaire}</p>}
+        <div class="numero__actions">
+          {
+            p.pdf && (
+              <a class="bouton" href={p.pdf}>
+                Télécharger le numéro (PDF)
+              </a>
+            )
+          }
+          {
+            p.enVente && (
+              <>
+                <a class="bouton" href={whatsapp} rel="noopener">
+                  Commander par WhatsApp
+                </a>
+                <a class="bouton secondaire" href={`mailto:${SITE.email}?subject=${sujet}`}>
+                  Commander par e-mail
+                </a>
+              </>
+            )
+          }
+        </div>
+      </div>
+    </header>
+
+    <div class="numero__corps">
+      {
+        p.articles.length > 0 ? (
+          <Sommaire articles={p.articles} />
+        ) : (
+          <section aria-labelledby="titre-sommaire">
+            <h2 id="titre-sommaire">Sommaire</h2>
+            <p class="vide">Le sommaire de ce numéro sera bientôt mis en ligne.</p>
+          </section>
+        )
+      }
+
+      {
+        aDesComites && (
+          <section class="comites" aria-labelledby="titre-comites">
+            <h2 id="titre-comites">Direction et comités</h2>
+            {p.directeur && (
+              <details open>
+                <summary>Directeur de publication</summary>
+                <p class="comites__nom">{p.directeur.nom}</p>
+                {p.directeur.titres && (
+                  <ul>
+                    {p.directeur.titres.map((t) => (
+                      <li>{t}</li>
+                    ))}
+                  </ul>
+                )}
+              </details>
+            )}
+            {p.comiteScientifique && (
+              <details>
+                <summary>Comité scientifique</summary>
+                <p>
+                  Coordonnateur : <strong>{p.comiteScientifique.coordonnateur}</strong>
+                </p>
+                <ul class="colonnes">
+                  {p.comiteScientifique.membres.map((m) => (
+                    <li>{m}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {p.comiteRedaction.length > 0 && (
+              <details>
+                <summary>Comité de rédaction</summary>
+                <ul class="colonnes">
+                  {p.comiteRedaction.map((m) => (
+                    <li>{m}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {p.secretariat.length > 0 && (
+              <details>
+                <summary>Secrétariat de la rédaction</summary>
+                <ul>
+                  {p.secretariat.map((m) => (
+                    <li>{m}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </section>
+        )
+      }
+    </div>
+  </div>
+</Base>
+
+<style>
+  .numero {
+    display: grid;
+    gap: 1.75rem;
+    padding-block: 1.5rem 2.5rem;
+    align-items: center;
+  }
+  .numero__couverture {
+    width: min(58vw, 240px);
+  }
+  @media (min-width: 760px) {
+    .numero {
+      grid-template-columns: 260px 1fr;
+      gap: 3rem;
+    }
+    .numero__couverture {
+      width: 100%;
+    }
+  }
+  .numero h1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+  .numero__badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.2em;
+    padding: 0.15em 0.4em;
+    border-radius: 999px;
+    background: var(--brun);
+    color: var(--or);
+    border: 4px solid var(--orange-texte);
+  }
+  .numero__periode {
+    font-size: 0.6em;
+    font-weight: 500;
+  }
+  .numero__theme {
+    font-family: var(--serif);
+    font-size: var(--t-l);
+  }
+  .numero__infos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin: 1rem 0;
+  }
+  .numero__infos div {
+    display: flex;
+    flex-direction: column;
+  }
+  .numero__infos dt {
+    font-size: var(--t-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--texte-doux);
+  }
+  .numero__infos dd {
+    margin: 0;
+    font-weight: 650;
+  }
+  .numero__partenaire {
+    color: var(--texte-doux);
+    font-style: italic;
+  }
+  .numero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .numero__corps {
+    display: grid;
+    gap: 3.5rem;
+  }
+  .vide {
+    color: var(--texte-doux);
+  }
+  .comites h2 {
+    margin-bottom: 1rem;
+  }
+  details {
+    border-top: 1px solid var(--bordure);
+  }
+  details:last-of-type {
+    border-bottom: 1px solid var(--bordure);
+  }
+  summary {
+    cursor: pointer;
+    padding: 1rem 0;
+    min-height: 48px;
+    font-weight: 650;
+    font-size: var(--t-m);
+    list-style-position: outside;
+  }
+  summary::marker {
+    color: var(--orange);
+  }
+  details ul {
+    margin: 0 0 1.25rem;
+    padding-left: 1.2em;
+    font-size: var(--t-s);
+  }
+  details li {
+    margin-bottom: 0.3rem;
+  }
+  .comites__nom {
+    font-family: var(--serif);
+    font-size: var(--t-l);
+    margin-bottom: 0.5rem;
+  }
+  .colonnes {
+    columns: 16rem 2;
+    column-gap: 2.5rem;
+  }
+  .colonnes li {
+    break-inside: avoid;
+  }
+</style>

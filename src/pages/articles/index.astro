@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPublications } from '../../lib/content';
+import { listeAuteurs, pages } from '../../lib/format';
+
+const publications = getPublications().filter((p) => p.articles.length > 0);
+const total = publications.reduce((n, p) => n + p.articles.length, 0);
+---
+
+<Base titre="Articles" description="Tous les articles publiés dans la Revue Africaine de Science Politique et Sociale.">
+  <div class="conteneur">
+    <header class="entete-page">
+      <p class="surtitre">{total} articles</p>
+      <h1>Articles</h1>
+      <p>Tous les articles de la revue, classés par numéro. Pour chercher un sujet ou un auteur, utilisez la <a href="/recherche/">recherche</a>.</p>
+    </header>
+
+    {
+      publications.map((p) => (
+        <section class="groupe" aria-labelledby={`g-${p.slug}`}>
+          <h2 id={`g-${p.slug}`}>
+            <a href={`/publications/${p.slug}/`}>N°{p.numero}</a> <span>{p.periode}</span>
+          </h2>
+          <ul>
+            {p.articles.map((a) => (
+              <li>
+                <a href={`/articles/${a.slug}/`}>{a.titre}</a>
+                <span>
+                  {listeAuteurs(a.auteurs)} · {pages(a.page, a.pageFin)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .groupe {
+    margin-bottom: 3rem;
+  }
+  .groupe h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    border-bottom: 3px solid var(--texte);
+    padding-bottom: 0.5rem;
+  }
+  .groupe h2 a {
+    color: var(--texte);
+  }
+  .groupe h2 span {
+    font-family: var(--sans);
+    font-size: var(--t-s);
+    font-weight: 500;
+    color: var(--texte-doux);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0 2.5rem;
+  }
+  @media (min-width: 900px) {
+    ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--bordure);
+  }
+  li a {
+    font-family: var(--serif);
+    font-weight: 550;
+    line-height: 1.35;
+    color: var(--texte);
+    text-decoration: none;
+  }
+  li a:hover {
+    color: var(--lien);
+    text-decoration: underline;
+  }
+  li span {
+    font-size: var(--t-s);
+    color: var(--texte-doux);
+  }
+</style>

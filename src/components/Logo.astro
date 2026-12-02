@@ -1,0 +1,21 @@
+---
+interface Props {
+  taille?: number;
+}
+const { taille = 40 } = Astro.props;
+---
+
+<svg class="logo" width={taille} height={taille} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="couchant" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd21f" />
+      <stop offset="0.45" stop-color="#f5a623" />
+      <stop offset="1" stop-color="#e8730c" />
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="23" fill="#2a1810" />
+  <circle cx="24" cy="27" r="11" fill="url(#couchant)" />
+  <rect x="6" y="30" width="36" height="2.2" rx="1.1" fill="#2a1810" />
+  <rect x="9" y="34.5" width="30" height="2" rx="1" fill="#e8730c" opacity="0.85" />
+  <rect x="13" y="38.5" width="22" height="1.8" rx="0.9" fill="#f5a623" opacity="0.7" />
+</svg>

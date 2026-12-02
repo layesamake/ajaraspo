@@ -1,0 +1,53 @@
+---
+import PageTexte from '../layouts/PageTexte.astro';
+import { SITE } from '../lib/site';
+const sujet = encodeURIComponent('Soumission d’article à la RASPOS');
+---
+
+<PageTexte
+  titre="Soumettre un article"
+  surtitre="Auteurs"
+  chapo="La RASPOS accueille articles, notes de recherche et analyses sur les réalités politiques, juridiques et sociales de l'Afrique."
+>
+  <h2>Ce que publie la revue</h2>
+  <ul>
+    <li>Droit public et privé.</li>
+    <li>Institutions politiques et gouvernance.</li>
+    <li>Relations internationales et dynamiques régionales.</li>
+    <li>Politiques sociales, économiques et culturelles.</li>
+    <li>Droits humains et justice sociale.</li>
+  </ul>
+
+  <h2>Évaluation</h2>
+  <p>
+    Chaque contribution est évaluée selon des exigences de rigueur scientifique, d'originalité et de pertinence. La revue
+    publie aussi bien les travaux de chercheurs confirmés que les premiers travaux de jeunes chercheurs.
+  </p>
+
+  <h2>Comment soumettre</h2>
+  <ol>
+    <li>Préparez votre texte au format Word, avec un titre, vos nom, affiliation et coordonnées, et un résumé.</li>
+    <li>Envoyez-le à <a href={`mailto:${SITE.email}?subject=${sujet}`}>{SITE.email}</a>.</li>
+    <li>Vous recevez un accusé de réception, puis l'avis du comité après évaluation.</li>
+  </ol>
+  <p class="note">
+    Un formulaire de soumission en ligne arrive prochainement sur cette page. Les consignes détaillées (longueur, normes
+    de citation) seront publiées par le comité de rédaction.
+  </p>
+
+  <Fragment slot="aside">
+    <h2>Envoyer votre texte</h2>
+    <p><a class="bouton" href={`mailto:${SITE.email}?subject=${sujet}`}>Écrire à la rédaction</a></p>
+    <p>Une question ? <a href={`tel:${SITE.telephoneLien}`}>{SITE.telephone}</a></p>
+  </Fragment>
+</PageTexte>
+
+<style>
+  .note {
+    background: var(--surface);
+    border: 1px dashed var(--bordure);
+    border-radius: var(--rayon-s);
+    padding: 1rem 1.25rem;
+    font-size: var(--t-s);
+  }
+</style>

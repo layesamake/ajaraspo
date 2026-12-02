@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base titre="Rechercher" description="Rechercher un article, un auteur ou un numéro de la RASPOS." indexer={false}>
+  <div class="conteneur">
+    <header class="entete-page">
+      <h1>Rechercher</h1>
+      <p>Un titre, un auteur, un pays, un thème…</p>
+    </header>
+    <div id="recherche" class="recherche"></div>
+    <noscript><p>La recherche nécessite JavaScript. Parcourez les <a href="/articles/">articles</a> ou les <a href="/auteurs/">auteurs</a>.</p></noscript>
+  </div>
+</Base>
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!window.PagefindUI) return;
+    const ui = new window.PagefindUI({
+      element: '#recherche',
+      showSubResults: false,
+      showImages: false,
+      resetStyles: false,
+      translations: {
+        placeholder: 'Rechercher dans la revue',
+        clear_search: 'Effacer',
+        load_more: 'Plus de résultats',
+        search_label: 'Rechercher dans la revue',
+        zero_results: 'Aucun résultat pour [SEARCH_TERM]',
+        many_results: '[COUNT] résultats pour [SEARCH_TERM]',
+        one_result: '[COUNT] résultat pour [SEARCH_TERM]',
+        searching: 'Recherche de [SEARCH_TERM]…',
+      },
+    });
+    document.querySelector('#recherche input')?.setAttribute('aria-label', 'Rechercher dans la revue');
+    const q = new URLSearchParams(location.search).get('q');
+    if (q) ui.triggerSearch(q);
+  });
+</script>
+
+<style is:global>
+  .recherche {
+    --pagefind-ui-primary: var(--lien);
+    --pagefind-ui-text: var(--texte);
+    --pagefind-ui-background: var(--surface);
+    --pagefind-ui-border: var(--bordure);
+    --pagefind-ui-tag: var(--surface-2);
+    --pagefind-ui-border-width: 1.5px;
+    --pagefind-ui-border-radius: 14px;
+    --pagefind-ui-font: var(--sans);
+    max-width: 50rem;
+  }
+  .recherche .pagefind-ui__result-link {
+    font-family: var(--serif);
+    color: var(--texte);
+  }
+  .recherche .pagefind-ui__result-excerpt {
+    color: var(--texte-doux);
+  }
+</style>
